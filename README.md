@@ -1,97 +1,146 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# 🌪️ Storm Chaser Dashboard
 
-# Getting Started
+A React Native application for field meteorologists to track severe weather cells in real-time and inspect location-specific weather data.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Live Storm Tracking**: Real-time visualization of moving storm cells via simulated WebSocket
+- **Color-Coded Severity**: Yellow markers for Watch alerts, Red markers for Warning alerts
+- **Smooth Animations**: Storm markers animate smoothly as they move across the map
+- **Weather Inspection**: Tap anywhere on the map to fetch detailed weather data
+- **Bottom Sheet Display**: View temperature, "feels like", wind speed, and location name
+- **Rate Limiting**: Built-in debouncing to prevent API spam (1 call/second)
+- **Error Handling**: Graceful "Data Unavailable" UI for API failures
+- **Type Safety**: Strict TypeScript interfaces with Zod validation
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Architecture
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+\`\`\`
+src/
+├── components/       # React components (StormMap, StormMarker, WeatherBottomSheet)
+├── hooks/           # Custom hooks (useStormCells, useWeather)
+├── services/        # API and WebSocket services
+├── types/           # TypeScript interfaces and Zod schemas
+├── utils/           # Utility functions (debounce, throttle)
+└── config/          # Environment configuration
+\`\`\`
 
-```sh
-# Using npm
-npm start
+## Prerequisites
 
-# OR using Yarn
-yarn start
-```
+- Node.js >= 20
+- React Native development environment ([Setup Guide](https://reactnative.dev/docs/set-up-your-environment))
+- iOS: Xcode and CocoaPods
+- Android: Android Studio and Android SDK
+- OpenWeatherMap API key (free tier)
 
-## Step 2: Build and run your app
+## Getting Started
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### 1. Install Dependencies
 
-### Android
+\`\`\`sh
+npm install
+\`\`\`
 
-```sh
-# Using npm
-npm run android
+### 2. Configure Environment Variables
 
-# OR using Yarn
-yarn android
-```
+Copy the example environment file and add your OpenWeatherMap API key:
 
-### iOS
+\`\`\`sh
+cp .env.example .env
+\`\`\`
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Edit \`.env\` and add your API keys:
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+\`\`\`
+OPENWEATHERMAP_API_KEY=your_api_key_here
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
+\`\`\`
 
-```sh
+> 📝 **Get API keys**:
+> - **OpenWeatherMap**: Sign up at [OpenWeatherMap](https://openweathermap.org/api) (takes 2 minutes)
+> - **Google Maps** (Android only): Get from [Google Cloud Console](https://console.cloud.google.com/google/maps-apis) - enable "Maps SDK for Android"
+
+### 3. iOS Setup
+
+Install CocoaPods dependencies:
+
+\`\`\`sh
+cd ios
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
 bundle exec pod install
-```
+cd ..
+\`\`\`
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+### 4. Start Metro Bundler
 
-```sh
-# Using npm
+\`\`\`sh
+npm start
+\`\`\`
+
+### 5. Run the App
+
+**iOS:**
+\`\`\`sh
 npm run ios
+\`\`\`
 
-# OR using Yarn
-yarn ios
-```
+**Android:**
+\`\`\`sh
+npm run android
+\`\`\`
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Usage
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+1. **View Storm Cells**: The map displays 3 simulated storm cells that move every 2 seconds
+2. **Track Severity**: Yellow markers = Watch, Red markers = Warning
+3. **Inspect Weather**: Tap anywhere on the map to see weather details in the bottom sheet
+4. **View Storm Weather**: Tap on a storm marker to zoom in and see weather at that location
 
-## Step 3: Modify your app
+## Technical Details
 
-Now that you have successfully run the app, let's make changes!
+### Data Sources
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+| Source | Type | Purpose |
+|--------|------|---------|
+| OpenWeatherMap API | REST | Static weather data (temp, humidity, wind) |
+| Storm Simulator | WebSocket (simulated) | Real-time storm cell positions |
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### Key Libraries
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- \`react-native-maps\` - Map rendering
+- \`@gorhom/bottom-sheet\` - Weather details bottom sheet
+- \`react-native-reanimated\` - Smooth animations
+- \`axios\` - HTTP client for weather API
+- \`zod\` - Runtime type validation
+- \`react-native-config\` - Environment variable management
 
-## Congratulations! :tada:
+### Clean Code Principles
 
-You've successfully run and modified your React Native App. :partying_face:
+- **DRY**: Shared types, utilities, and hooks
+- **KISS**: Simple, focused components
+- **SOLID**: Single responsibility per module
+- **Type Safety**: No \`any\` types, Zod validation
 
-### Now what?
+## Troubleshooting
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+### API Key Issues
+If you see "Configuration Required" screen, ensure your \`.env\` file has a valid API key.
 
-# Troubleshooting
+### iOS Build Issues
+\`\`\`sh
+cd ios && pod install --repo-update && cd ..
+\`\`\`
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+### Android Build Issues
+\`\`\`sh
+cd android && ./gradlew clean && cd ..
+\`\`\`
 
-# Learn More
+### Metro Cache Issues
+\`\`\`sh
+npm start -- --reset-cache
+\`\`\`
 
-To learn more about React Native, take a look at the following resources:
+## License
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT
